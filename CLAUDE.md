@@ -2,6 +2,10 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
+**Read `docs/HANDOFF.md` first** — it has the current state, key decisions
+(including rejected approaches), known bugs, and next steps for the
+`hmdm-stats` work in progress on `stat-features`.
+
 ## What this is
 
 Headwind MDM: a Mobile Device Management (MDM) platform for Android devices —
