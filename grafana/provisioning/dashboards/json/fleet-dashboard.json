@@ -6,7 +6,7 @@
   "editable": false,
   "graphTooltip": 1,
   "schemaVersion": 39,
-  "version": 11,
+  "version": 12,
   "refresh": "5m",
   "time": { "from": "now-24h", "to": "now" },
   "templating": {
@@ -117,7 +117,7 @@
           "refId": "A",
           "format": "table",
           "rawQuery": true,
-          "rawSql": "WITH latest AS (SELECT DISTINCT ON (device_number) online FROM device_status_history ORDER BY device_number, sampled_at DESC) SELECT count(*) FILTER (WHERE online) AS \"Online\" FROM latest"
+          "rawSql": "WITH group_devices AS (SELECT DISTINCT dd.number AS device_number FROM devices dd LEFT JOIN deviceGroups dg ON dg.deviceId = dd.id LEFT JOIN groups g ON g.id = dg.groupId WHERE COALESCE(g.name, '(no group)') IN (${group:sqlstring})), team_devices AS (SELECT dd.number AS device_number FROM devices dd LEFT JOIN LATERAL (SELECT l.team FROM plugin_itam_log l WHERE l.deviceid = dd.id AND l.deletedat IS NULL ORDER BY l.createdat DESC LIMIT 1) latest_log ON true WHERE COALESCE(latest_log.team, '(no team)') IN (${itam_team:sqlstring})), latest AS (SELECT DISTINCT ON (device_number) online FROM device_status_history WHERE device_number IN (${device:sqlstring}) AND device_number IN (SELECT device_number FROM group_devices) AND device_number IN (SELECT device_number FROM team_devices) ORDER BY device_number, sampled_at DESC) SELECT count(*) FILTER (WHERE online) AS \"Online\" FROM latest"
         }
       ],
       "options": {
@@ -148,7 +148,7 @@
           "refId": "A",
           "format": "table",
           "rawQuery": true,
-          "rawSql": "WITH latest AS (SELECT DISTINCT ON (device_number) online FROM device_status_history ORDER BY device_number, sampled_at DESC) SELECT count(*) FILTER (WHERE NOT online) AS \"Offline\" FROM latest"
+          "rawSql": "WITH group_devices AS (SELECT DISTINCT dd.number AS device_number FROM devices dd LEFT JOIN deviceGroups dg ON dg.deviceId = dd.id LEFT JOIN groups g ON g.id = dg.groupId WHERE COALESCE(g.name, '(no group)') IN (${group:sqlstring})), team_devices AS (SELECT dd.number AS device_number FROM devices dd LEFT JOIN LATERAL (SELECT l.team FROM plugin_itam_log l WHERE l.deviceid = dd.id AND l.deletedat IS NULL ORDER BY l.createdat DESC LIMIT 1) latest_log ON true WHERE COALESCE(latest_log.team, '(no team)') IN (${itam_team:sqlstring})), latest AS (SELECT DISTINCT ON (device_number) online FROM device_status_history WHERE device_number IN (${device:sqlstring}) AND device_number IN (SELECT device_number FROM group_devices) AND device_number IN (SELECT device_number FROM team_devices) ORDER BY device_number, sampled_at DESC) SELECT count(*) FILTER (WHERE NOT online) AS \"Offline\" FROM latest"
         }
       ],
       "options": {
@@ -186,7 +186,7 @@
           "refId": "A",
           "format": "table",
           "rawQuery": true,
-          "rawSql": "WITH latest AS (SELECT DISTINCT ON (device_number) battery_level FROM device_status_history ORDER BY device_number, sampled_at DESC) SELECT count(*) FILTER (WHERE battery_level < ${low_batt}) AS \"Low battery\" FROM latest"
+          "rawSql": "WITH group_devices AS (SELECT DISTINCT dd.number AS device_number FROM devices dd LEFT JOIN deviceGroups dg ON dg.deviceId = dd.id LEFT JOIN groups g ON g.id = dg.groupId WHERE COALESCE(g.name, '(no group)') IN (${group:sqlstring})), team_devices AS (SELECT dd.number AS device_number FROM devices dd LEFT JOIN LATERAL (SELECT l.team FROM plugin_itam_log l WHERE l.deviceid = dd.id AND l.deletedat IS NULL ORDER BY l.createdat DESC LIMIT 1) latest_log ON true WHERE COALESCE(latest_log.team, '(no team)') IN (${itam_team:sqlstring})), latest AS (SELECT DISTINCT ON (device_number) battery_level FROM device_status_history WHERE device_number IN (${device:sqlstring}) AND device_number IN (SELECT device_number FROM group_devices) AND device_number IN (SELECT device_number FROM team_devices) ORDER BY device_number, sampled_at DESC) SELECT count(*) FILTER (WHERE battery_level < ${low_batt}) AS \"Low battery\" FROM latest"
         }
       ],
       "options": {
@@ -224,7 +224,7 @@
           "refId": "A",
           "format": "table",
           "rawQuery": true,
-          "rawSql": "WITH latest AS (SELECT DISTINCT ON (device_number) online, last_update FROM device_status_history ORDER BY device_number, sampled_at DESC) SELECT count(*) FILTER (WHERE NOT online AND COALESCE(last_update, timestamptz 'epoch') < now() - (${offline_hours} * interval '1 hour')) AS \"Long offline\" FROM latest"
+          "rawSql": "WITH group_devices AS (SELECT DISTINCT dd.number AS device_number FROM devices dd LEFT JOIN deviceGroups dg ON dg.deviceId = dd.id LEFT JOIN groups g ON g.id = dg.groupId WHERE COALESCE(g.name, '(no group)') IN (${group:sqlstring})), team_devices AS (SELECT dd.number AS device_number FROM devices dd LEFT JOIN LATERAL (SELECT l.team FROM plugin_itam_log l WHERE l.deviceid = dd.id AND l.deletedat IS NULL ORDER BY l.createdat DESC LIMIT 1) latest_log ON true WHERE COALESCE(latest_log.team, '(no team)') IN (${itam_team:sqlstring})), latest AS (SELECT DISTINCT ON (device_number) online, last_update FROM device_status_history WHERE device_number IN (${device:sqlstring}) AND device_number IN (SELECT device_number FROM group_devices) AND device_number IN (SELECT device_number FROM team_devices) ORDER BY device_number, sampled_at DESC) SELECT count(*) FILTER (WHERE NOT online AND COALESCE(last_update, timestamptz 'epoch') < now() - (${offline_hours} * interval '1 hour')) AS \"Long offline\" FROM latest"
         }
       ],
       "options": {
